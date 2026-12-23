@@ -23,6 +23,45 @@
   margin: 0;
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.importButton {
+  padding: 12px 24px;
+  border: 2px solid var(--elegant-border);
+  background: var(--elegant-panel);
+  color: var(--elegant-accent);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.importButton:hover {
+  border-color: var(--elegant-accent);
+  background: var(--elegant-accent);
+  color: var(--elegant-panel);
+}
+
+.detailHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.detailHeaderActions .exportButton {
+  flex: none;
+  padding: 8px 16px;
+}
+
 .saveButton {
   padding: 12px 24px;
   border: 2px solid var(--elegant-gold);
@@ -295,7 +334,7 @@
   margin-top: 1rem;
 }
 
-.viewButton, .deleteButton {
+.viewButton, .deleteButton, .exportButton {
   flex: 1;
   padding: 8px 16px;
   border: 2px solid var(--elegant-border);
@@ -309,6 +348,12 @@
   cursor: pointer;
   border-radius: 4px;
   transition: all 0.3s ease;
+}
+
+.exportButton:hover {
+  border-color: var(--elegant-silver);
+  background: var(--elegant-silver);
+  color: var(--elegant-panel);
 }
 
 .viewButton:hover {

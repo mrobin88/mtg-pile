@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import styles from './PileView.module.css';
 import pileService from '../../utils/pileService';
+import { formatDecklist } from '../../utils/decklistParser';
+import DecklistImport from '../DecklistImport/DecklistImport';
 // import pricingService from '../../utils/pricingService'; // TODO: Add pricing feature
 import ManaSymbol from '../ManaSymbol/ManaSymbol';
 
@@ -12,6 +14,7 @@ const PileView = ({ user, currentPile, onPileUpdate }) => {
   const [pileNotes, setPileNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [showImport, setShowImport] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -92,6 +95,53 @@ const PileView = ({ user, currentPile, onPileUpdate }) => {
     console.log('📋 Loaded pile:', pile);
   };
 
+  const handleImportCards = (cards) => {
+    if (!onPileUpdate) {
+      toast.error('Import is unavailable because the pile is not connected to the card browser.');
+      return;
+    }
+    // Merge imported cards into the working pile, keeping any quantity the
+    // import resolved so a 4-of stays a 4-of.
+    const expanded = [];
+    for (const card of cards) {
+      const quantity = card.quantity || 1;
+      for (let i = 0; i < quantity; i += 1) {
+        expanded.push(card);
+      }
+    }
+    onPileUpdate([...(currentPile || []), ...expanded]);
+    toast.success(`Added ${expanded.length} cards to your pile`);
+  };
+
+  const handleExportPile = async (cards, name) => {
+    const text = formatDecklist(cards);
+    if (!text) {
+      toast.error('This pile has no cards to export.');
+      return;
+    }
+
+    const safeName = (name || 'pile').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+
+    // Prefer the clipboard, because most people paste straight into Moxfield or
+    // Arena. Fall back to a file download when the clipboard is unavailable.
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success('Decklist copied to clipboard');
+      return;
+    } catch {
+      const blob = new Blob([text], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${safeName}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      toast.success(`Downloaded ${safeName}.txt`);
+    }
+  };
+
   const calculatePileStats = (cards) => {
     if (!cards || cards.length === 0) return null;
 
@@ -107,10 +157,14 @@ const PileView = ({ user, currentPile, onPileUpdate }) => {
         });
       }
 
-      // Count types
-      if (card.type) {
-        const mainType = card.type.split('—')[0].trim().split(' ').pop();
-        typeCounts[mainType] = (typeCounts[mainType] || 0) + 1;
+      // Count types. Scryfall returns `type_line`; `type` only exists on cards
+      // that came from somewhere else, so both are checked.
+      const typeLine = card.type_line || card.type;
+      if (typeLine) {
+        const mainType = typeLine.split('—')[0].trim().split(' ').pop();
+        if (mainType) {
+          typeCounts[mainType] = (typeCounts[mainType] || 0) + 1;
+        }
       }
     });
 
@@ -137,15 +191,30 @@ const PileView = ({ user, currentPile, onPileUpdate }) => {
     <div className={styles.pileView}>
       <div className={styles.header}>
         <h1>📚 My Card Piles</h1>
-        {currentPile && currentPile.length > 0 && (
-          <button 
-            className={styles.saveButton}
-            onClick={() => setShowSaveDialog(true)}
+        <div className={styles.headerActions}>
+          <button
+            className={styles.importButton}
+            onClick={() => setShowImport(true)}
           >
-            💾 Save Current Pile ({currentPile.length} cards)
+            ⬆️ Import List
           </button>
-        )}
+          {currentPile && currentPile.length > 0 && (
+            <button 
+              className={styles.saveButton}
+              onClick={() => setShowSaveDialog(true)}
+            >
+              💾 Save Current Pile ({currentPile.length} cards)
+            </button>
+          )}
+        </div>
       </div>
+
+      {showImport && (
+        <DecklistImport
+          onImport={handleImportCards}
+          onClose={() => setShowImport(false)}
+        />
+      )}
 
       {/* Save Dialog */}
       {showSaveDialog && (
@@ -245,6 +314,12 @@ const PileView = ({ user, currentPile, onPileUpdate }) => {
                     👁️ View
                   </button>
                   <button 
+                    className={styles.exportButton}
+                    onClick={() => handleExportPile(pile.cards, pile.name)}
+                  >
+                    ⬇️ Export
+                  </button>
+                  <button 
                     className={styles.deleteButton}
                     onClick={() => handleDeletePile(pile._id, pile.name)}
                     disabled={loading}
@@ -263,12 +338,20 @@ const PileView = ({ user, currentPile, onPileUpdate }) => {
         <div className={styles.pileDetail}>
           <div className={styles.detailHeader}>
             <h2>📋 {selectedPile.name}</h2>
-            <button 
-              className={styles.closeButton}
-              onClick={() => setSelectedPile(null)}
-            >
-              ✕
-            </button>
+            <div className={styles.detailHeaderActions}>
+              <button
+                className={styles.exportButton}
+                onClick={() => handleExportPile(selectedPile.cards, selectedPile.name)}
+              >
+                ⬇️ Export List
+              </button>
+              <button 
+                className={styles.closeButton}
+                onClick={() => setSelectedPile(null)}
+              >
+                ✕
+              </button>
+            </div>
           </div>
 
           {selectedPile.notes && (

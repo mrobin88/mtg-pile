@@ -13,13 +13,31 @@ body {
   color: #5d4e37;
   min-height: 100vh;
   line-height: 1.4;
+  /* Stop iOS from rubber-banding the whole page inside the native shell. */
+  overscroll-behavior-y: none;
 }
 
+/* Native shells draw under the notch and home indicator, so the app has to
+   inset itself. These resolve to 0px in a browser, so nothing changes there. */
 .App {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: #f8f6f3;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Text inputs below 16px trigger an automatic zoom on iOS that leaves the
+   layout scrolled and broken. */
+@media (max-width: 768px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 .main-content {

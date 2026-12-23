@@ -1,0 +1,17 @@
+{
+  "appId": "com.mrobin88.mtgpile",
+  "appName": "MTG Pile",
+  "webDir": "build",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#f8f6f3",
+      "showSpinner": false
+    }
+  }
+}
