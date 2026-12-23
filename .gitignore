@@ -25,3 +25,4 @@ yarn-error.log*
 
 *.md
 !README.md
+!MOBILE.md

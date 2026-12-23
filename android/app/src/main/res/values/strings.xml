@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MTG Pile</string>
+    <string name="title_activity_main">MTG Pile</string>
+    <string name="package_name">com.mrobin88.mtgpile</string>
+    <string name="custom_url_scheme">com.mrobin88.mtgpile</string>
+</resources>

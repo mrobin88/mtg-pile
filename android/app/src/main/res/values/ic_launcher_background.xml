@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches the app's cream background so the adaptive icon does not show a
+         white ring around the circular logo on dark launchers. -->
+    <color name="ic_launcher_background">#F8F6F3</color>
+</resources>
