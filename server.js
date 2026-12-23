@@ -2,12 +2,43 @@ const express = require('express');
 const path = require('path');
 const favicon = require('serve-favicon');
 const logger = require('morgan');
+const cors = require('cors');
 const fs = require('fs');
 
 const app = express();
 
 app.use(logger('dev'));
 app.use(express.json());
+
+// A native build (Capacitor) serves the app from capacitor://localhost on iOS
+// and http://localhost on Android, so requests to this API are cross-origin.
+// The browser build is same-origin and does not need this.
+//
+// CORS_ORIGINS is a comma-separated allowlist. Without it, the Capacitor
+// origins are allowed so a local native build works out of the box.
+const configuredOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const allowedOrigins = configuredOrigins.length
+  ? configuredOrigins
+  : ['capacitor://localhost', 'http://localhost', 'http://localhost:3000'];
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Requests with no Origin header (curl, same-origin) are always allowed.
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+      // Passing `false` omits the CORS headers and lets the request proceed to
+      // the route, where it fails the browser's check. Passing an Error instead
+      // would surface as a 500, which is misleading for a rejected origin.
+      return callback(null, false);
+    },
+    credentials: true,
+  }),
+);
 
 require('dotenv').config();
 const mongoose = require('./config/database');

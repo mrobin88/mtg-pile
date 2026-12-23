@@ -1,20 +1,19 @@
 import tokenService from './tokenService';
-
-const BASE_URL = '/api/users/';
+import { apiUrl } from './apiConfig';
 
 function signup(user) {
-  return fetch(BASE_URL + 'signup', {
+  return fetch(apiUrl('/api/users/signup'), {
     method: 'POST',
-    headers: new Headers({'Content-Type': 'application/json'}),
-    body: JSON.stringify(user)
+    headers: new Headers({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(user),
   })
-  .then(res => {
-    if (res.ok) return res.json();
-    return res.json().then(err => {
-      throw new Error(err.message || 'Signup failed');
-    });
-  })
-  .then(({token}) => tokenService.setToken(token));
+    .then((res) => {
+      if (res.ok) return res.json();
+      return res.json().then((err) => {
+        throw new Error(err.message || 'Signup failed');
+      });
+    })
+    .then(({ token }) => tokenService.setToken(token));
 }
 
 function getUser() {
@@ -26,25 +25,25 @@ function logout() {
 }
 
 function login(creds) {
-  return fetch(BASE_URL + 'login', {
+  return fetch(apiUrl('/api/users/login'), {
     method: 'POST',
-    headers: new Headers({'Content-Type': 'application/json'}),
-    body: JSON.stringify(creds)
+    headers: new Headers({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(creds),
   })
-  .then(res => {
-    if (res.ok) return res.json();
-    return res.json().then(err => {
-      throw new Error(err.message || 'Login failed');
-    });
-  })
-  .then(({token}) => tokenService.setToken(token));
+    .then((res) => {
+      if (res.ok) return res.json();
+      return res.json().then((err) => {
+        throw new Error(err.message || 'Login failed');
+      });
+    })
+    .then(({ token }) => tokenService.setToken(token));
 }
 
 const userService = {
-  signup, 
+  signup,
   getUser,
   logout,
-  login
+  login,
 };
 
 export default userService;

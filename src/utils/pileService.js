@@ -1,37 +1,37 @@
-const BASE_URL = '/api/pile';
+import { apiUrl } from './apiConfig';
+
+function authHeaders() {
+  return {
+    'content-type': 'application/json',
+    Authorization: `Bearer ${localStorage.getItem('token')}`,
+  };
+}
 
 function create(pile) {
-  return fetch(`${BASE_URL}/create`, {
+  return fetch(apiUrl('/api/pile/create'), {
     method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'Authorization': `Bearer ${localStorage.getItem('token')}`
-    },
-    body: JSON.stringify(pile)
-  }).then(res => res.json());
+    headers: authHeaders(),
+    body: JSON.stringify(pile),
+  }).then((res) => res.json());
 }
 
 function getAll() {
-  return fetch(`${BASE_URL}`, {
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem('token')}`
-    }
-  }).then(res => res.json());
+  return fetch(apiUrl('/api/pile'), {
+    headers: authHeaders(),
+  }).then((res) => res.json());
 }
 
 function deletePile(pileId) {
-  return fetch(`${BASE_URL}/${pileId}`, {
+  return fetch(apiUrl(`/api/pile/${pileId}`), {
     method: 'DELETE',
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem('token')}`
-    }
-  }).then(res => res.json());
+    headers: authHeaders(),
+  }).then((res) => res.json());
 }
 
 const pileService = {
   create,
   getAll,
-  deletePile
+  deletePile,
 };
 
 export default pileService;

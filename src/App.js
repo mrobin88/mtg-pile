@@ -14,6 +14,8 @@ import PileView from './components/PileView/PileView';
 
 // Services
 import mtgService from './utils/mtgService';
+import userService from './utils/userService';
+import tokenService from './utils/tokenService';
 
 // Styles
 import './App.css';
@@ -21,14 +23,24 @@ import './App.css';
 function App() {
   const [cards, setCards] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [user, setUser] = useState(null);
+  // Restore the session on first render. The token is already in localStorage;
+  // without this the app forgets the user on every reload, which on mobile
+  // means every time the OS reclaims the app.
+  const [user, setUser] = useState(() => {
+    try {
+      return tokenService.getUserFromToken();
+    } catch {
+      return null;
+    }
+  });
   const [currentPile, setCurrentPile] = useState([]);
 
   // Load initial cards (latest set)
   useEffect(() => {
     loadInitialCards();
-    
-    // Debug: Log user state for production testing
+  }, []);
+
+  useEffect(() => {
     if (user) {
       console.log('✅ User logged in:', { name: user.name, email: user.email });
     } else {
@@ -94,14 +106,14 @@ function App() {
   };
 
   const handleSignupOrLogin = () => {
-    // Get user from token service
-    const userService = require('./utils/userService').default;
     const userData = userService.getUser();
     setUser(userData);
   };
 
   const handleLogout = () => {
+    userService.logout();
     setUser(null);
+    setCurrentPile([]);
   };
 
   return (
