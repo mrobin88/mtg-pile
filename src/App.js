@@ -9,8 +9,6 @@ import CardGrid from './components/CardGrid/CardGrid';
 import Nav from './components/Nav/Nav';
 import LoginPage from './components/LoginPage/LoginPage';
 import SignupPage from './SignupPage';
-import MetaAnalysis from './components/MetaAnalysis/MetaAnalysis';
-import TopPlayers from './components/TopPlayers/TopPlayers';
 import TestPage from './components/TestPage/TestPage';
 import PileView from './components/PileView/PileView';
 
@@ -113,8 +111,6 @@ function App() {
       <Routes>
         <Route path="/login" element={<LoginPage handleSignupOrLogin={handleSignupOrLogin} />} />
         <Route path="/signup" element={<SignupPage handleSignupOrLogin={handleSignupOrLogin} />} />
-        <Route path="/meta" element={<MetaAnalysis />} />
-        <Route path="/players" element={<TopPlayers />} />
         <Route path="/test" element={<TestPage user={user} />} />
         <Route path="/piles" element={
           <PileView 
